@@ -26,24 +26,33 @@
         sugarc = prev.callPackage ./sugarc.nix { };
       };
 
-      devShells = eachDefaultSystem (pkgs: {
-        default = pkgs.haskellPackages.shellFor {
-          # Haskell Dependencies derived from the sugarc package
-          packages = hpkgs: [ (hpkgs.callPackage ./sugarc.nix { }) ];
+      devShells = eachDefaultSystem (
+        pkgs:
+        let
+          hp = pkgs.haskellPackages;
+        in
+        {
+          default = hp.shellFor {
+            # Haskell Dependencies derived from the sugarc package
+            packages = hpkgs: [ (hpkgs.callPackage ./sugarc.nix { }) ];
 
-          # "Normal" packages
-          nativeBuildInputs = builtins.attrValues {
-            inherit (pkgs)
-              ghc
-              cabal-install
-              ghcid
-              haskell-language-server
-              fourmolu
-              hlint
-              statix
-              ;
+            # "Normal" packages
+            nativeBuildInputs = builtins.attrValues {
+              inherit (hp)
+                ghc
+                cabal-install
+                ghcid
+                haskell-language-server
+                fourmolu
+                hlint
+                ;
+
+              inherit (pkgs)
+                statix
+                ;
+            };
           };
-        };
-      });
+        }
+      );
     };
 }
